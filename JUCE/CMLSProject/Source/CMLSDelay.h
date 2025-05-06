@@ -13,7 +13,8 @@
 #include <JuceHeader.h>
 
 #define MAX_DELAY_LENGTH 1.0f // Maximum delay time in seconds
-#define MAX_FEEDBACK 1.0f
+#define MIN_FEEDBACK -100.0f
+#define MAX_FEEDBACK 0.0f
 
 class CMLSDelay : public juce::dsp::ProcessorBase
 {
@@ -32,17 +33,24 @@ class CMLSDelay : public juce::dsp::ProcessorBase
 		const float getAmount();
 
 	private:
-		float dryWetProp = 0.0f;
-		float amount = 0.0f;
+		float effectDelaySamples;
 
-		float delayLength;
+		//Paramters
+		float dryWetProp;
 		float feedback;
+		float delayLength;
+		float amount;
 
-		juce::AudioSampleBuffer delayBuffer;
-		int delayBufferLength;
-		int delayReadPosition;
-		int delayWritePosition;
-
+		// Normaliosable range
 		juce::NormalisableRange<float>* delayLengthRange;
 		juce::NormalisableRange<float>* feedbackRange;
+
+		//Delay Lines
+		juce::dsp::DelayLine<float> delayLine;
+		juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> linearDelay;
+		juce::dsp::DryWetMixer<float> mixer;
+
+		std::array<float, 2> delayValue;
+		std::array<float, 2> lastDelayOutput;
+		std::array<juce::LinearSmoothedValue<float>, 2> delayFeedbackVolume;
 };

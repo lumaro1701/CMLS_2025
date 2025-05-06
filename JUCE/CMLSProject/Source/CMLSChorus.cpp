@@ -83,8 +83,8 @@ void CMLSChorus::setAmount(float value) {
 
     delayLine1.setRate(freq);
     delayLine2.setRate(freq); //+ LFO_FREQ_DELTA
-    delayLine1.setDepth(0.2);
-    delayLine2.setDepth(0.2);
+    delayLine1.setDepth(depth);
+    delayLine2.setDepth(depth);
 }
 
 const float CMLSChorus::getDryWet() {

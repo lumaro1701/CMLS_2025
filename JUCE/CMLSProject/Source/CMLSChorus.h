@@ -37,7 +37,7 @@ class CMLSChorus : juce::dsp::ProcessorBase {
 
     private:
         float dryWetProp = 0.0;
-		    float amount = 0.0;
+		float amount = 0.0;
 
         juce::dsp::Chorus<float> delayLine1; // 1st chorus delayline
         juce::dsp::Chorus<float> delayLine2; // 2nd chorus delayline
