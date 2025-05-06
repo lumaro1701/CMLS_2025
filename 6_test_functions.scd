@@ -40,6 +40,8 @@
     thisProcess.interpreter.executeFile("5_osc_communication.scd");
 
     "System reset complete".postln;
+	~touchSynths = ();  // Clear any active touch synths
+
 };
 
 // Test function for parameter changes
