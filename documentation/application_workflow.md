@@ -5,6 +5,7 @@ Application workflow
 This is a proposal for how we can control the sound synthesis and effects via a drawing application. Here will be discussed the ways for the users to interact with the synthesizer and the effects using the drawing application **iDraw OSC** for Apple devices.
 
 The two possible types of interactions are:
+
 - drawing in the drawing area;
 - choosing the tool (especially the pens) and the color to draw with.
 
