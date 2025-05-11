@@ -1,22 +1,11 @@
-/*
-  ==============================================================================
-
-    This file contains the basic framework code for a JUCE plugin processor.
-
-  ==============================================================================
-*/
-
 #pragma once
 
 #include <JuceHeader.h>
-#include "CMLSReverb.h"
-#include "CMLSDelay.h"
-#include "CMLSChorus.h"
+#include "CMLSEqualizer.h"
+#include "CMLSDistortion.h"
 
 //==============================================================================
-/**
-*/
-class CMLSProjectAudioProcessor  : public juce::AudioProcessor
+class CMLSProjectAudioProcessor : public juce::AudioProcessor
 {
 public:
     //==============================================================================
@@ -24,14 +13,14 @@ public:
     ~CMLSProjectAudioProcessor() override;
 
     //==============================================================================
-    void prepareToPlay (double sampleRate, int samplesPerBlock) override;
+    void prepareToPlay(double sampleRate, int samplesPerBlock) override;
     void releaseResources() override;
 
-   #ifndef JucePlugin_PreferredChannelConfigurations
-    bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
-   #endif
+#ifndef JucePlugin_PreferredChannelConfigurations
+    bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
+#endif
 
-    void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
+    void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     //==============================================================================
     juce::AudioProcessorEditor* createEditor() override;
@@ -48,34 +37,28 @@ public:
     //==============================================================================
     int getNumPrograms() override;
     int getCurrentProgram() override;
-    void setCurrentProgram (int index) override;
-    const juce::String getProgramName (int index) override;
-    void changeProgramName (int index, const juce::String& newName) override;
+    void setCurrentProgram(int index) override;
+    const juce::String getProgramName(int index) override;
+    void changeProgramName(int index, const juce::String& newName) override;
 
     //==============================================================================
-    void getStateInformation (juce::MemoryBlock& destData) override;
-    void setStateInformation (const void* data, int sizeInBytes) override;
+    void getStateInformation(juce::MemoryBlock& destData) override;
+    void setStateInformation(const void* data, int sizeInBytes) override;
 
-    // Parameter controls
-	void setChorusDryWet(float value);
-	void setChorusAmount(float value);
+    //==============================================================================
+    // parameter control functions
+    void setEqLowGain(float value);
+    void setEqHighGain(float value);
 
-	void setReverbDryWet(float value);
-	void setReverbRoomSize(float value);
-
-	void setDelayDryWet(float value);
-	void setDelayAmount(float value);
+    void setDistortionDrive(float value);
+    void setDistortionMix(float value);
 
 private:
     //==============================================================================
-    
-    // OSC message receiver
-	juce::OSCReceiver oscReceiver;
+        
+    juce::OSCReceiver oscReceiver; // OSC message receiver
 
-    // Buffer for the incoming audio from the generators
+    juce::dsp::ProcessorChain<CMLSEqualizer, CMLSDistortion> processorChain;
 
-    // Effects processing chain
-	juce::dsp::ProcessorChain<CMLSChorus, CMLSReverb, CMLSDelay> processorChain;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CMLSProjectAudioProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CMLSProjectAudioProcessor)
 };
