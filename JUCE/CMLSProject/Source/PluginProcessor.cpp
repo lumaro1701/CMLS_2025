@@ -23,8 +23,19 @@ CMLSProjectAudioProcessor::CMLSProjectAudioProcessor()
 #endif
 {
     // Chaining the effects
+	this->equalizer = new CMLSEqualizer();
+    this->distortion = new CMLSDistortion();
+    this->chorus = new CMLSChorus();
+    this->delay = new CMLSDelay();
+    this->reverb = new CMLSReverb();
+
+    this->processorChain.pushProcessor(*equalizer);
+    this->processorChain.pushProcessor(*distortion);
+    this->processorChain.pushProcessor(*chorus);
+    this->processorChain.pushProcessor(*delay);
+    this->processorChain.pushProcessor(*reverb);
+
     this->processorChain.reset();
-    //this->processorChain.addNode<CMLSDelay>(2);
 }
 
 CMLSProjectAudioProcessor::~CMLSProjectAudioProcessor()
@@ -178,34 +189,58 @@ void CMLSProjectAudioProcessor::setStateInformation (const void* data, int sizeI
     // whose contents will have been created by the getStateInformation() call.
 }
 
+void CMLSProjectAudioProcessor::muteEffectInSlot(int slot) {
+    this->processorChain.muteProcessrInSlot(slot);
+}
+
+void CMLSProjectAudioProcessor::unmuteEffectInSlot(int slot) {
+    this->processorChain.unmuteProcessrInSlot(slot);
+}
+
+void CMLSProjectAudioProcessor::swapEffectInSlot(int slot1, int slot2) {
+	this->processorChain.swapPlaces(slot1, slot2);
+}
+
+void CMLSProjectAudioProcessor::setEqLowGain(float value) {
+	((CMLSEqualizer*)this->equalizer)->setEqLowGain(value);
+}
+
+void CMLSProjectAudioProcessor::setEqHighGain(float value) {
+    ((CMLSEqualizer*)this->equalizer)->setEqHighGain(value);
+}
+
+void CMLSProjectAudioProcessor::setDistortionDrive(float value) {
+    ((CMLSDistortion*)this->distortion)->setDrive(value);
+}
+
+void CMLSProjectAudioProcessor::setDistortionMix(float value) {
+	((CMLSDistortion*)this->distortion)->setMix(value);
+}
+
 void CMLSProjectAudioProcessor::setChorusDryWet(float value) {
-    auto& instance = this->processorChain.template get<0>();
-	instance.setDryWet(value);
+    //auto& instance = this->processorChain.template get<0>();
+	//instance.setDryWet(value);
+	((CMLSChorus*)this->chorus)->setDryWet(value);
 }
 
 void CMLSProjectAudioProcessor::setChorusAmount(float value) {
-	auto& instance = this->processorChain.template get<0>();
-	instance.setAmount(value);
+	((CMLSChorus*)this->chorus)->setAmount(value);
 }
 
 void CMLSProjectAudioProcessor::setReverbDryWet(float value) {
-	auto& instance = this->processorChain.template get<1>();
-	instance.setDryWet(value);
+    ((CMLSReverb*)this->reverb)->setDryWet(value);
 }
 
 void CMLSProjectAudioProcessor::setReverbRoomSize(float value) {
-	auto& instance = this->processorChain.template get<1>();
-	instance.setRoomSize(value);
+	((CMLSReverb*)this->reverb)->setRoomSize(value);
 }
 
 void CMLSProjectAudioProcessor::setDelayDryWet(float value) {
-	auto& instance = this->processorChain.template get<2>();
-	instance.setDryWet(value);
+    ((CMLSDelay*)this->delay)->setDryWet(value);
 }
 
 void CMLSProjectAudioProcessor::setDelayAmount(float value) {
-	auto& instance = this->processorChain.template get<2>();
-	instance.setAmount(value);
+    ((CMLSDelay*)this->delay)->setAmount(value);
 }
 
 //==============================================================================

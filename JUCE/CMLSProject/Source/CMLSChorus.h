@@ -19,7 +19,7 @@
 #define LFO_MIN_DEPTH 0.0f // Minimum depth of the LFO
 #define LFO_MAX_DEPTH 5.0f // Maximum depth of the LFO
 
-class CMLSChorus : juce::dsp::ProcessorBase {
+class CMLSChorus : public juce::dsp::ProcessorBase {
     public:
 		CMLSChorus();
 		~CMLSChorus() override;

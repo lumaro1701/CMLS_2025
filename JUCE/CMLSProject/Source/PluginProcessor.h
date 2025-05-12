@@ -12,6 +12,9 @@
 #include "CMLSReverb.h"
 #include "CMLSDelay.h"
 #include "CMLSChorus.h"
+#include "CMLSProcessorChain.h"
+#include "CMLSEqualizer.h"
+#include "CMLSDistortion.h"
 
 //==============================================================================
 /**
@@ -56,7 +59,18 @@ public:
     void getStateInformation (juce::MemoryBlock& destData) override;
     void setStateInformation (const void* data, int sizeInBytes) override;
 
+    // Mute/unmute slot by number
+    void muteEffectInSlot(int slot);
+    void unmuteEffectInSlot(int slot);
+	void swapEffectInSlot(int slot1, int slot2);
+
     // Parameter controls
+    void setEqLowGain(float value);
+    void setEqHighGain(float value);
+
+    void setDistortionDrive(float value);
+    void setDistortionMix(float value);
+
 	void setChorusDryWet(float value);
 	void setChorusAmount(float value);
 
@@ -75,7 +89,13 @@ private:
     // Buffer for the incoming audio from the generators
 
     // Effects processing chain
-	juce::dsp::ProcessorChain<CMLSChorus, CMLSReverb, CMLSDelay> processorChain;
+    juce::dsp::ProcessorBase* equalizer;
+	juce::dsp::ProcessorBase* distortion;
+    juce::dsp::ProcessorBase* chorus;
+    juce::dsp::ProcessorBase* delay;
+    juce::dsp::ProcessorBase* reverb;
+
+	CMLSProcessorChain processorChain;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CMLSProjectAudioProcessor)
 };
