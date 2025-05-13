@@ -105,16 +105,14 @@ Let's synthesize in the following table all the possible parameters that can be 
 |                       | LFO Target       | Target of the LFO
 | **Filter (HP or LP)** | Cutoff frequency | Cutoff frequency
 |                       | Resonance        | Q factor of the filter
-| **Distortion**        | Input level      | Level of the input signal (before distortion)
-|                       | Drive            | Shape of the distortion (soft, hard...)
+| **Distortion**        | Drive            | Shape of the distortion (soft, hard...)
 |                       | Dry/wet          | Controls the mix between dry and wet signal
 | **Reverb**            | Room size        | How long should the reverb go
 |                       | Dry/wet          | Controls the mix between dry and wet signal
 | **Chorus**            | Amount           | Frequency and depth of the chorus 
 |                       | Dry/wet          | Controls the mix between dry and wet signal
-| **EQ**                | Type             | Type of filter (shelf, peak/notch, ...)
-|                       | Frequency        | Central frequency of the filter
-|                       | Gain             | Gain to apply
+| **EQ**                | Low Gain         | Gain of the low shelf (< 200 Hz)
+|                       | High Gain        | Gain of the high shelf (> 5000 Hz)
 | **Delay**             | Amount           | Controls the amount of delay we want to apply
 |                       | Dry/wet          | Controls the mix between dry and wet signal
 
