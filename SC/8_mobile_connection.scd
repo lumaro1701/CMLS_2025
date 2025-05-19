@@ -1,17 +1,17 @@
 (
 // Function to test mobile connection
 ~testMobileConnection = {
-    // Log local IP and port information
+    var interfaces, ip; // Declare variables here
     "SuperCollider OSC server info:".postln;
     "Hostname: %".format(Platform.myHostName).postln;
     "Local IP addresses:".postln;
 
     try {
-        var interfaces = "ifconfig".unixCmdGetStdOutLines;
+        interfaces = "ifconfig".unixCmdGetStdOutLines;
         interfaces.do { |line|
             if(line.containsi("inet ") && line.containsStringAt(0, "inet").not, {
                 line = line.replace("\t", "").replace(" ", "");
-                var ip = line.findRegexp("inet([0-9.]+)")[1][1];
+                ip = line.findRegexp("inet([0-9.]+)")[1][1];
                 "  %".format(ip).postln;
             });
         };

@@ -12,3 +12,6 @@ s.waitForBoot({
     "To simulate touch input, run: ~runTouchSimulation.value(10)".postln;
 });
 )
+
+~runParameterTest.value
+~runTouchSimulation.value(10)
