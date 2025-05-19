@@ -194,7 +194,7 @@ void CMLSProjectAudioProcessor::muteEffectInSlot(int slot) {
 }
 
 void CMLSProjectAudioProcessor::unmuteEffectInSlot(int slot) {
-    this->processorChain.unmuteProcessrInSlot(slot);
+    this->processorChain.unmuteProcessorInSlot(slot);
 }
 
 void CMLSProjectAudioProcessor::swapEffectInSlot(int slot1, int slot2) {

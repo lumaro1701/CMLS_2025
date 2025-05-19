@@ -23,7 +23,7 @@ class CMLSProcessorChain
 		
 		int pushProcessor(juce::dsp::ProcessorBase& processor);
 		void muteProcessrInSlot(int slot);
-		void unmuteProcessrInSlot(int slot);
+		void unmuteProcessorInSlot(int slot);
 		void swapPlaces(int slot1, int slot2);
 	
 	private:

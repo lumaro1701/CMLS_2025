@@ -55,7 +55,7 @@ void CMLSProcessorChain::muteProcessrInSlot(int slot)
 	slots[slot] = false;
 }
 
-void CMLSProcessorChain::unmuteProcessrInSlot(int slot)
+void CMLSProcessorChain::unmuteProcessorInSlot(int slot)
 {
 	slots[slot] = true;
 }
