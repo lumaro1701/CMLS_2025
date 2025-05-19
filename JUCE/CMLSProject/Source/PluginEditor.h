@@ -33,6 +33,18 @@ private:
     // Title
 	juce::Label titleLabel;
 
+    // Equalizer
+    juce::Slider equalizerLowGainSlider;
+    juce::Label equalizerLowGainLabel;
+    juce::Slider equalizerHighGainSlider;
+    juce::Label equalizerHighGainLabel;
+
+    // Distortion
+    juce::Slider distortionDriveSlider;
+    juce::Label distortionDriveLabel;
+    juce::Slider distortionMixSlider;
+    juce::Label distortionMixLabel;
+
     // Chorus
     juce::Slider chorusDryWetSlider;
     juce::Label chorusDryWetLabel;

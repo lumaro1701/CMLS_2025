@@ -81,7 +81,7 @@ void CMLSDelay::setDryWet(float value) {
 
 void CMLSDelay::setAmount(float value) {
 	this->delayLength = this->delayLengthRange->convertFrom0to1(value);
-	this->feedback = this->delayLengthRange->convertFrom0to1(value);
+	this->feedback = this->feedbackRange->convertFrom0to1(value);
 
 	std::fill(this->delayValue.begin(), this->delayValue.end(), this->delayLength * this->effectDelaySamples);
 	for (auto& volume : this->delayFeedbackVolume) {
