@@ -3,20 +3,56 @@
 ~startEffectsChain = {
     // Create audio buses for effects chain
     ~sourceBus = Bus.audio(s, 2);
-    ~reverbBus = Bus.audio(s, 2);
+    ~filterBus = Bus.audio(s, 2);
     ~delayBus = Bus.audio(s, 2);
+    ~reverbBus = Bus.audio(s, 2);
+
+    // Create control buses for modulation
+    ~lfoControlBus = Bus.control(s, 1);
 
     // Create effects synths in chain
-    ~filterSynth = Synth(\lpf, [\in, ~sourceBus, \out, ~delayBus, \cutoff, 1000, \res, 0.5]);
-    ~delaySynth = Synth(\delay, [\in, ~delayBus, \out, ~reverbBus, \delaytime, 0.4, \feedback, 0.3, \mix, 0.3], ~filterSynth, \addAfter);
-    ~reverbSynth = Synth(\reverb, [\in, ~reverbBus, \out, 0, \mix, 0.2, \room, 0.5, \damp, 0.5], ~delaySynth, \addAfter);
+    ~lfoSynth = Synth(\lfoEffect, [
+        \out, ~lfoControlBus,
+        \freq, 1,
+        \min, 100,
+        \max, 5000,
+        \waveform, 0,
+        \target, 0
+    ]);
+
+    ~filterSynth = Synth(\lpf, [
+        \in, ~sourceBus,
+        \out, ~delayBus,
+        \cutoff, 1000,
+        \res, 0.5
+    ]);
+
+    ~delaySynth = Synth(\delay, [
+        \in, ~delayBus,
+        \out, ~reverbBus,
+        \delaytime, 0.4,
+        \feedback, 0.3,
+        \mix, 0.3
+    ], ~filterSynth, \addAfter);
+
+    ~reverbSynth = Synth(\reverb, [
+        \in, ~reverbBus,
+        \out, 0,
+        \mix, 0.2,
+        \room, 0.5,
+        \damp, 0.5
+    ], ~delaySynth, \addAfter);
+
+    // Create a mapping for the LFO to control the filter
+    s.sync;
+    ~lfoControlBus.asMap.postln;
+    ~filterSynth.map(\cutoff, ~lfoControlBus);
 
     // Store the effects chain nodes in an array for easy access
-    ~effectsChain = [~filterSynth, ~delaySynth, ~reverbSynth];
+    ~effectsChain = [~lfoSynth, ~filterSynth, ~delaySynth, ~reverbSynth];
 
-    "Effects chain started".postln;
+    "Effects chain started with LFO mapping".postln;
 };
-
 // Function to stop effects chain
 ~stopEffectsChain = {
     if(~effectsChain.notNil, {
