@@ -24,7 +24,7 @@ void CMLSReverb::prepare(const juce::dsp::ProcessSpec& spec) {
 
 void CMLSReverb::process(const juce::dsp::ProcessContextReplacing<float>& context) {
 	juce::dsp::AudioBlock<float> buffer = context.getOutputBlock();
-    this->reverb.processStereo(buffer.getChannelPointer(0), buffer.getChannelPointer(1), buffer.getNumSamples());
+	this->reverb.processStereo(buffer.getChannelPointer(0), buffer.getChannelPointer(1), buffer.getNumSamples());
 }
 
 void CMLSReverb::setDryWet(float value)

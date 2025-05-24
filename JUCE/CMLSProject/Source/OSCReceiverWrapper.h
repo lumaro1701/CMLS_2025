@@ -25,7 +25,7 @@ enum Preset {
 
 class OSCReceiverWrapper : public juce::Component,
                            private juce::OSCReceiver,
-                           private juce::OSCReceiver::ListenerWithOSCAddress<juce::String>
+                           private juce::OSCReceiver::ListenerWithOSCAddress<juce::OSCReceiver::MessageLoopCallback>
 {
     public:
         OSCReceiverWrapper(int port, juce::AudioProcessor* pluginProcessor);
@@ -44,5 +44,5 @@ class OSCReceiverWrapper : public juce::Component,
         float pressure;
         float thickness;
 
-        CMLSProjectAudioProcessor* pluginProcessor;
+        CMLSProjectAudioProcessor *pluginProcessor;
 };

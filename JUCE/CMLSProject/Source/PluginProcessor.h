@@ -15,6 +15,7 @@
 #include "CMLSProcessorChain.h"
 #include "CMLSEqualizer.h"
 #include "CMLSDistortion.h"
+#include "APVTSListeners.h"
 
 //==============================================================================
 /**
@@ -80,13 +81,11 @@ public:
 	void setDelayDryWet(float value);
 	void setDelayAmount(float value);
 
+	// Value Tree State for parameters
+    juce::AudioProcessorValueTreeState apvts;
+
 private:
     //==============================================================================
-    
-    // OSC message receiver
-	juce::OSCReceiver oscReceiver;
-
-    // Buffer for the incoming audio from the generators
 
     // Effects processing chain
     juce::dsp::ProcessorBase* equalizer;
@@ -96,6 +95,9 @@ private:
     juce::dsp::ProcessorBase* reverb;
 
 	CMLSProcessorChain processorChain;
+	APVTSListeners apvtsListeners;
+
+	juce::AudioProcessorValueTreeState::ParameterLayout createParameters();
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (CMLSProjectAudioProcessor)
 };

@@ -19,7 +19,7 @@ CMLSProjectAudioProcessor::CMLSProjectAudioProcessor()
                       #endif
                        .withOutput ("Output", juce::AudioChannelSet::stereo(), true)
                      #endif
-                       )
+                       ), apvts(*this, nullptr, "Parameters", createParameters())
 #endif
 {
     // Chaining the effects
@@ -28,6 +28,23 @@ CMLSProjectAudioProcessor::CMLSProjectAudioProcessor()
     this->chorus = new CMLSChorus();
     this->delay = new CMLSDelay();
     this->reverb = new CMLSReverb();
+
+    this->apvtsListeners.setEqualizerProcessor((CMLSEqualizer*)this->equalizer);
+    this->apvtsListeners.setDistortionProcssor((CMLSDistortion*)this->distortion);
+    this->apvtsListeners.setChorusProcessor((CMLSChorus*)this->chorus);
+    this->apvtsListeners.setDelayProcessor((CMLSDelay*)this->delay);
+    this->apvtsListeners.setReverbProcessor((CMLSReverb*)this->reverb);
+
+    this->apvts.addParameterListener("EQLOWBANDGAIN", &apvtsListeners);
+    this->apvts.addParameterListener("EQHIGHBANDGAIN", &apvtsListeners);
+    this->apvts.addParameterListener("DISTORTIONDRIVE", &apvtsListeners);
+    this->apvts.addParameterListener("DISTORTIONMIX", &apvtsListeners);
+    this->apvts.addParameterListener("CHORUSDRYWET", &apvtsListeners);
+    this->apvts.addParameterListener("CHORUSAMOUNT", &apvtsListeners);
+    this->apvts.addParameterListener("DELAYDRYWET", &apvtsListeners);
+    this->apvts.addParameterListener("DELAYAMOUNT", &apvtsListeners);
+    this->apvts.addParameterListener("REVERBROOMSIZE", &apvtsListeners);
+    this->apvts.addParameterListener("REVERBDRYWET", &apvtsListeners);
 
     this->processorChain.pushProcessor(*equalizer);
     this->processorChain.pushProcessor(*distortion);
@@ -172,7 +189,7 @@ bool CMLSProjectAudioProcessor::hasEditor() const
 
 juce::AudioProcessorEditor* CMLSProjectAudioProcessor::createEditor()
 {
-    return new CMLSProjectAudioProcessorEditor (*this);
+    return new juce::GenericAudioProcessorEditor (*this);
 }
 
 //==============================================================================
@@ -248,4 +265,90 @@ void CMLSProjectAudioProcessor::setDelayAmount(float value) {
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
     return new CMLSProjectAudioProcessor();
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout CMLSProjectAudioProcessor::createParameters() {
+    std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
+    
+    // Equalizer parameters
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "EQLOWBANDGAIN",
+        "EqLowBandGain",
+        -60.0f,
+        5.0f,
+        0.0f
+    ));
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "EQHIGHBANDGAIN",
+        "EqHighBandGain",
+        -60.0f,
+        5.0f,
+        0.0f
+    ));
+
+    // Distortion parameter
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "DISTORTIONDRIVE",
+        "DistortionDrive",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "DISTORTIONMIX",
+        "DistortionMix",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+
+    // Chorus parameter
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "CHORUSDRYWET",
+        "ChorusDryWet",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "CHORUSAMOUNT",
+        "ChorusAmount",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+
+    // Delay parameter
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "DELAYDRYWET",
+        "DelayDryWet",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "DELAYAMOUNT",
+        "DelayAmount",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+
+    // Reverb parameters
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "REVERBROOMSIZE",
+        "ReverbRoomSize",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+    params.push_back(std::make_unique<juce::AudioParameterFloat>(
+        "REVERBDRYWET",
+        "ReverbDryWet",
+        0.0f,
+        1.0f,
+        0.0f
+    ));
+
+    return { params.begin(), params.end() };
 }

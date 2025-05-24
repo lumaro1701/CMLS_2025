@@ -11,8 +11,7 @@
 #include "CMLSDelay.h"
 
 CMLSDelay::CMLSDelay() {
-	delayLengthRange = new juce::NormalisableRange<float>(0, MAX_DELAY_LENGTH);
-	feedbackRange = new juce::NormalisableRange<float>(MIN_FEEDBACK, MAX_FEEDBACK);
+	//feedbackRange = new juce::NormalisableRange<float>(MIN_FEEDBACK, MAX_FEEDBACK);
 
 	this->delayLength = 0.0f;
 	this->feedback = 0.0f;
@@ -23,26 +22,20 @@ CMLSDelay::CMLSDelay() {
 CMLSDelay::~CMLSDelay() {}
 
 void CMLSDelay::reset() {
+	this->delayLine.reset();
+	this->mixer.reset();
 }
 
 void CMLSDelay::prepare(const juce::dsp::ProcessSpec& spec) {
-	this->effectDelaySamples = spec.sampleRate * MAX_DELAY_LENGTH;
-	this->delayLine.setMaximumDelayInSamples(this->effectDelaySamples);
-	this->linearDelay.setMaximumDelayInSamples(this->effectDelaySamples);
-
+	this->maximumDelaySamples = spec.sampleRate * MAX_DELAY_LENGTH;
+	this->delayRange = new juce::NormalisableRange<float>(0, this->maximumDelaySamples);
+	this->delayRange
+	
 	this->delayLine.prepare(spec);
-	this->linearDelay.prepare(spec);
+	this->delayLine.setMaximumDelayInSamples(this->maximumDelaySamples);
+
 	this->mixer.prepare(spec);
-
-	for (auto& volume : this->delayFeedbackVolume) {
-		volume.reset(spec.sampleRate, 0.05f);
-	}
-
-	this->mixer.reset();
 	this->mixer.setMixingRule(juce::dsp::DryWetMixingRule::linear);
-
-	std::fill(this->delayValue.begin(), this->delayValue.end(), 0.0f);
-	std::fill(this->lastDelayOutput.begin(), this->lastDelayOutput.end(), 0.0f);
 }
 
 void CMLSDelay::process(const juce::dsp::ProcessContextReplacing<float>& context) {
@@ -50,28 +43,23 @@ void CMLSDelay::process(const juce::dsp::ProcessContextReplacing<float>& context
 	auto numChannels = audioBlock.getNumChannels();
 	const auto numSamples = audioBlock.getNumSamples();
 
-	const auto& input = context.getInputBlock();
-	const auto& output = context.getOutputBlock();
+	this->mixer.pushDrySamples(context.getInputBlock());
 
-	this->mixer.pushDrySamples(input);
-
-	for (size_t channel = 0; channel < numChannels; ++channel) {
-		auto* samplesIn = input.getChannelPointer(channel);
-		auto* samplesOut = output.getChannelPointer(channel);
-
-		for (size_t sample = 0; sample < input.getNumSamples(); ++sample) {
-			auto input = samplesIn[sample] - this->lastDelayOutput[channel];
-			auto delayAmount = this->delayValue[channel];
-
-			this->linearDelay.pushSample(channel, input);
-			this->linearDelay.setDelay(delayAmount);
-			samplesOut[sample] = this->linearDelay.popSample(channel);
-
-			this->lastDelayOutput[channel] = samplesOut[sample] * this->delayFeedbackVolume[channel].getNextValue();
+	for (int channel = 0; channel < numChannels; ++channel)
+	{
+		for (int i = 0; i < numSamples; i++)
+		{
+			this->delayLine.pushSample(channel, context.getInputBlock().getSample(channel, i));
+			audioBlock.setSample(
+				channel,
+				i,
+				this->delayLine.popSample(channel, this->delayLength)
+			);
 		}
 	}
 
-	this->mixer.mixWetSamples(output);
+	// Adding wet (elaborated) signal
+	this->mixer.mixWetSamples(audioBlock);
 }
 
 void CMLSDelay::setDryWet(float value) {
@@ -80,13 +68,7 @@ void CMLSDelay::setDryWet(float value) {
 }
 
 void CMLSDelay::setAmount(float value) {
-	this->delayLength = this->delayLengthRange->convertFrom0to1(value);
-	this->feedback = this->feedbackRange->convertFrom0to1(value);
-
-	std::fill(this->delayValue.begin(), this->delayValue.end(), this->delayLength * this->effectDelaySamples);
-	for (auto& volume : this->delayFeedbackVolume) {
-		volume.setTargetValue(this->feedback);
-	}
+	this->delayLength = this->delayRange->convertFrom0to1(value);
 }
 
 const float CMLSDelay::getDryWet() {

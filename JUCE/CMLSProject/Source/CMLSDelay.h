@@ -33,24 +33,22 @@ class CMLSDelay : public juce::dsp::ProcessorBase
 		const float getAmount();
 
 	private:
-		float effectDelaySamples;
-
-		//Paramters
+		//Parameters
 		float dryWetProp;
 		float feedback;
 		float delayLength;
 		float amount;
 
-		// Normaliosable range
-		juce::NormalisableRange<float>* delayLengthRange;
-		juce::NormalisableRange<float>* feedbackRange;
+		int maximumDelaySamples = 0;
 
-		//Delay Lines
-		juce::dsp::DelayLine<float> delayLine;
-		juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> linearDelay;
+		// Dry/Wet mixer
 		juce::dsp::DryWetMixer<float> mixer;
 
-		std::array<float, 2> delayValue;
-		std::array<float, 2> lastDelayOutput;
-		std::array<juce::LinearSmoothedValue<float>, 2> delayFeedbackVolume;
+		// DelayLine
+		juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine;
+		juce::dsp::DelayLine<float, juce::dsp::DelayLineInterpolationTypes::Linear> delayLine2;
+
+		// Range converters
+		juce::NormalisableRange<float>* delayRange;
+		juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear>* delaySmoothing;
 };

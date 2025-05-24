@@ -18,6 +18,7 @@ class CMLSReverb : public juce::dsp::ProcessorBase {
         // Parameter getters
 	    const float getDryWet();
 	    const float getRoomSize();
+    
     private:
         juce::Reverb reverb;
         juce::Reverb::Parameters reverbParams;
