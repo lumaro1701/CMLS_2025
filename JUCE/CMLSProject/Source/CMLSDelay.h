@@ -51,4 +51,5 @@ class CMLSDelay : public juce::dsp::ProcessorBase
 		// Range converters
 		juce::NormalisableRange<float>* delayRange;
 		juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear>* delaySmoothing;
+		int lastDelayInSamples = 0;
 };

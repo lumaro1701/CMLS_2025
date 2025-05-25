@@ -14,10 +14,10 @@
 
 #define DELAY_CENTER 0.015 // Center for delay in seconds
 #define LFO_MIN_FREQ 0.0f // Minimum frequency of the LFO
-#define LFO_MAX_FREQ 5.0f // Maximum frequency of the LFO
+#define LFO_MAX_FREQ 3.0f // Maximum frequency of the LFO
 #define LFO_FREQ_DELTA 0.3f // Frequency delta between the two LFOs
 #define LFO_MIN_DEPTH 0.0f // Minimum depth of the LFO
-#define LFO_MAX_DEPTH 5.0f // Maximum depth of the LFO
+#define LFO_MAX_DEPTH 0.1f // Maximum depth of the LFO
 
 class CMLSChorus : public juce::dsp::ProcessorBase {
     public:

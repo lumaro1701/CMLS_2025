@@ -12,6 +12,11 @@
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
 
+#define MINEQBANDGAIN -60.0f
+#define MAXEQBANDGAIN 20.0f
+#define MINDISTORTIONDRIVE 1.0f
+#define MAXDISTORTIONDRIVE 15.0f
+
 enum Preset {
     NONE,
     PENCIL,
@@ -28,7 +33,7 @@ class OSCReceiverWrapper : public juce::Component,
                            private juce::OSCReceiver::ListenerWithOSCAddress<juce::OSCReceiver::MessageLoopCallback>
 {
     public:
-        OSCReceiverWrapper(int port, juce::AudioProcessor* pluginProcessor);
+        OSCReceiverWrapper(int port, juce::AudioProcessorValueTreeState* apvts);
         ~OSCReceiverWrapper();
 
 		void oscMessageReceived(const juce::OSCMessage& message) override;
@@ -44,5 +49,8 @@ class OSCReceiverWrapper : public juce::Component,
         float pressure;
         float thickness;
 
-        CMLSProjectAudioProcessor *pluginProcessor;
+        juce::AudioProcessorValueTreeState* apvts;
+        
+        juce::NormalisableRange<float>* eqGainRange;
+        juce::NormalisableRange<float>* distortionDriveRange;
 };

@@ -65,24 +65,9 @@ public:
     void unmuteEffectInSlot(int slot);
 	void swapEffectInSlot(int slot1, int slot2);
 
-    // Parameter controls
-    void setEqLowGain(float value);
-    void setEqHighGain(float value);
-
-    void setDistortionDrive(float value);
-    void setDistortionMix(float value);
-
-	void setChorusDryWet(float value);
-	void setChorusAmount(float value);
-
-	void setReverbDryWet(float value);
-	void setReverbRoomSize(float value);
-
-	void setDelayDryWet(float value);
-	void setDelayAmount(float value);
-
 	// Value Tree State for parameters
     juce::AudioProcessorValueTreeState apvts;
+    juce::AudioProcessorValueTreeState* getApvts();
 
 private:
     //==============================================================================

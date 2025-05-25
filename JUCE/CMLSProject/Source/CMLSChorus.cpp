@@ -82,7 +82,7 @@ void CMLSChorus::setAmount(float value) {
     float depth = depthRange->convertFrom0to1(value);
 
     delayLine1.setRate(freq);
-    delayLine2.setRate(freq); //+ LFO_FREQ_DELTA
+    delayLine2.setRate(freq + LFO_FREQ_DELTA); //+ LFO_FREQ_DELTA
     delayLine1.setDepth(depth);
     delayLine2.setDepth(depth);
 }

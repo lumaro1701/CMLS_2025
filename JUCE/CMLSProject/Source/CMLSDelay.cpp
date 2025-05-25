@@ -9,6 +9,7 @@
 */
 
 #include "CMLSDelay.h"
+#include <windows.h>
 
 CMLSDelay::CMLSDelay() {
 	//feedbackRange = new juce::NormalisableRange<float>(MIN_FEEDBACK, MAX_FEEDBACK);
@@ -29,7 +30,8 @@ void CMLSDelay::reset() {
 void CMLSDelay::prepare(const juce::dsp::ProcessSpec& spec) {
 	this->maximumDelaySamples = spec.sampleRate * MAX_DELAY_LENGTH;
 	this->delayRange = new juce::NormalisableRange<float>(0, this->maximumDelaySamples);
-	
+	this->delaySmoothing = new juce::SmoothedValue<float, juce::ValueSmoothingTypes::Linear>(this->delayLength);
+
 	this->delayLine.prepare(spec);
 	this->delayLine.setMaximumDelayInSamples(this->maximumDelaySamples);
 
@@ -52,10 +54,12 @@ void CMLSDelay::process(const juce::dsp::ProcessContextReplacing<float>& context
 			audioBlock.setSample(
 				channel,
 				i,
-				this->delayLine.popSample(channel, this->delayLength)
+				this->delayLine.popSample(channel, this->delayLine.getDelay())
 			);
 		}
 	}
+
+	this->lastDelayInSamples = this->delayLine.getDelay();
 
 	// Adding wet (elaborated) signal
 	this->mixer.mixWetSamples(audioBlock);
@@ -68,6 +72,10 @@ void CMLSDelay::setDryWet(float value) {
 
 void CMLSDelay::setAmount(float value) {
 	this->delayLength = this->delayRange->convertFrom0to1(value);
+	this->delayLine.setDelay(this->delayLength);
+	std::string test = std::to_string(this->delayLength) + "\n";
+	OutputDebugString(test.c_str());
+	
 }
 
 const float CMLSDelay::getDryWet() {

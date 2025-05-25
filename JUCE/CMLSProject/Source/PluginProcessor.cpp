@@ -218,46 +218,8 @@ void CMLSProjectAudioProcessor::swapEffectInSlot(int slot1, int slot2) {
 	this->processorChain.swapPlaces(slot1, slot2);
 }
 
-void CMLSProjectAudioProcessor::setEqLowGain(float value) {
-	((CMLSEqualizer*)this->equalizer)->setEqLowGain(value);
-}
-
-void CMLSProjectAudioProcessor::setEqHighGain(float value) {
-    ((CMLSEqualizer*)this->equalizer)->setEqHighGain(value);
-}
-
-void CMLSProjectAudioProcessor::setDistortionDrive(float value) {
-    ((CMLSDistortion*)this->distortion)->setDrive(value);
-}
-
-void CMLSProjectAudioProcessor::setDistortionMix(float value) {
-	((CMLSDistortion*)this->distortion)->setMix(value);
-}
-
-void CMLSProjectAudioProcessor::setChorusDryWet(float value) {
-    //auto& instance = this->processorChain.template get<0>();
-	//instance.setDryWet(value);
-	((CMLSChorus*)this->chorus)->setDryWet(value);
-}
-
-void CMLSProjectAudioProcessor::setChorusAmount(float value) {
-	((CMLSChorus*)this->chorus)->setAmount(value);
-}
-
-void CMLSProjectAudioProcessor::setReverbDryWet(float value) {
-    ((CMLSReverb*)this->reverb)->setDryWet(value);
-}
-
-void CMLSProjectAudioProcessor::setReverbRoomSize(float value) {
-	((CMLSReverb*)this->reverb)->setRoomSize(value);
-}
-
-void CMLSProjectAudioProcessor::setDelayDryWet(float value) {
-    ((CMLSDelay*)this->delay)->setDryWet(value);
-}
-
-void CMLSProjectAudioProcessor::setDelayAmount(float value) {
-    ((CMLSDelay*)this->delay)->setAmount(value);
+juce::AudioProcessorValueTreeState* CMLSProjectAudioProcessor::getApvts() {
+    return &this->apvts;
 }
 
 //==============================================================================
@@ -275,14 +237,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout CMLSProjectAudioProcessor::c
         "EQLOWBANDGAIN",
         "EqLowBandGain",
         -60.0f,
-        5.0f,
+        20.0f,
         0.0f
     ));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         "EQHIGHBANDGAIN",
         "EqHighBandGain",
         -60.0f,
-        5.0f,
+        20.0f,
         0.0f
     ));
 
@@ -290,9 +252,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout CMLSProjectAudioProcessor::c
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         "DISTORTIONDRIVE",
         "DistortionDrive",
-        0.0f,
         1.0f,
-        0.0f
+        15.0f,
+        1.0f
     ));
     params.push_back(std::make_unique<juce::AudioParameterFloat>(
         "DISTORTIONMIX",

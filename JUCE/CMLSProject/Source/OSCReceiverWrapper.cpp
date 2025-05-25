@@ -9,10 +9,12 @@
 */
 
 #include "OSCReceiverWrapper.h"
-#include <windows.h>
 
-OSCReceiverWrapper::OSCReceiverWrapper(int port, juce::AudioProcessor* pluginProcessor) {
-	this->pluginProcessor = (CMLSProjectAudioProcessor*)pluginProcessor;
+OSCReceiverWrapper::OSCReceiverWrapper(int port, juce::AudioProcessorValueTreeState* apvts) {
+	this->apvts = apvts;
+
+    this->eqGainRange = new juce::NormalisableRange<float>(MINEQBANDGAIN, MAXEQBANDGAIN);
+    this->distortionDriveRange = new juce::NormalisableRange<float>(MINDISTORTIONDRIVE, MAXDISTORTIONDRIVE);
 
     if (!this->connect(port)) {
         this->oscConnectionError();
@@ -41,18 +43,12 @@ OSCReceiverWrapper::OSCReceiverWrapper(int port, juce::AudioProcessor* pluginPro
     addListener(this, "/pressure");
     addListener(this, "/aspectX");
     addListener(this, "/aspectY");
-
-    std::string test = "Connection opened\n";
-    OutputDebugString(test.c_str());
 }
 
 OSCReceiverWrapper::~OSCReceiverWrapper() {}
 
 void OSCReceiverWrapper::oscMessageReceived(const juce::OSCMessage& message)
 {
-    std::string debugString = "=== OSC Message at address: " + message.getAddressPattern().toString().toStdString() + " ===\n";
-    OutputDebugString(debugString.c_str());
-    
     if (!message.isEmpty() && message.size() == 1) {
 	    auto address = message.getAddressPattern().toString();
         float argument = 0.0;
@@ -135,33 +131,42 @@ void OSCReceiverWrapper::oscConnectionError() {
 
 void OSCReceiverWrapper::processMessage() {
     if (this->currentPreset == Preset::PENCIL) {
-        this->pluginProcessor->setReverbRoomSize(this->aspectY + 0.5);
+        this->apvts->state.setProperty("REVERBROOMSIZE", this->aspectY + 0.5, nullptr);
     }
     else if (this->currentPreset == Preset::CRAYON) {
-        this->pluginProcessor->setDelayAmount(this->aspectX + 0.5);
-        this->pluginProcessor->setReverbDryWet(this->aspectY + 0.5);
+        this->apvts->state.setProperty("DELAYAMOUNT", this->aspectX + 0.5, nullptr);
+        this->apvts->state.setProperty("REVERBDRYWET", this->aspectY + 0.5, nullptr);
     }
     else if (this->currentPreset == Preset::WATERCOLOR) {
         // Changing parameters of single effects
         if (this->thickness <= 6) { //EQ
-            this->pluginProcessor->setEqLowGain(this->aspectX + 0.5);
-            this->pluginProcessor->setEqHighGain(this->aspectY + 0.5);
+            this->apvts->state.setProperty("EQLOWBANDGAIN",
+                this->eqGainRange->convertFrom0to1(this->aspectX + 0.5),
+                nullptr
+            );
+            this->apvts->state.setProperty("EQHIGHBANDGAIN",
+                this->eqGainRange->convertFrom0to1(this->aspectY + 0.5),
+                nullptr
+            );
         }
         else if (this->thickness <= 12) { // Dist
-            this->pluginProcessor->setDistortionDrive(this->aspectY + 0.5);
-            this->pluginProcessor->setDistortionMix(this->aspectX + 0.5);
+            this->apvts->state.setProperty("DISTORTIONMIX", this->aspectX + 0.5, nullptr);
+            this->apvts->state.setProperty("DISTORTIONDRIVE",
+                this->distortionDriveRange->convertFrom0to1(this->aspectY + 0.5),
+                nullptr
+            );
         }
         else if (this->thickness <= 18) { // Chorus
-            this->pluginProcessor->setChorusAmount(this->aspectY + 0.5);
-            this->pluginProcessor->setChorusDryWet(this->aspectX + 0.5);
+            this->apvts->state.setProperty("CHORUSDRYWET", this->aspectX + 0.5, nullptr);
+            this->apvts->state.setProperty("CHORUSAMOUNT", this->aspectY + 0.5, nullptr);
         }
         else if (this->thickness <= 24) { // Reverb
-            this->pluginProcessor->setReverbRoomSize(this->aspectY + 0.5);
-            this->pluginProcessor->setReverbDryWet(this->aspectX + 0.5);
+            this->apvts->state.setProperty("REVERBDRYWET", this->aspectX + 0.5, nullptr);
+            this->apvts->state.setProperty("REVERBROOMSIZE", this->aspectY + 0.5, nullptr);
         }
         else if (this->thickness <= 30) { //Delay
-            this->pluginProcessor->setDelayAmount(this->aspectY + 0.5);
-            this->pluginProcessor->setDelayDryWet(this->aspectX + 0.5);
+            this->apvts->state.setProperty("DELAYDRYWET", this->aspectX + 0.5, nullptr);
+            this->apvts->state.setProperty("DELAYAMOUNT", this->aspectY + 0.5, nullptr);
         }
     }
 }
