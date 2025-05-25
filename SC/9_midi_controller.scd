@@ -1,153 +1,98 @@
-// Module 9: MIDI Controller - FIXED FOR MEMORY MANAGEMENT
-// Save as "9_midi_controller.scd"
+// Module 9: MIDI Controller - Modified to use Synth Pool
+// Save as "9_midi_controller.scd" (REPLACE YOUR EXISTING VERSION)
 
 (
-// MIDI note handling with proper memory management
+// MIDI note handling using synth pool
 var midiIn, synths;
 
-~midiSynths = IdentityDictionary.new;  // Store active synths keyed by note number
-~midiCleanupTask = nil; // For scheduled cleanup
-
-// Function to cleanup old MIDI synths
-~cleanupMIDISynths = {
-	var toRemove = Array.new;
-	
-	~midiSynths.keysValuesDo({ |noteNum, synth|
-		if(synth.isPlaying.not, {
-			toRemove.add(noteNum);
-		});
-	});
-	
-	toRemove.do({ |noteNum|
-		~midiSynths.removeAt(noteNum);
-	});
-	
-	// Log cleanup if synths were removed
-	if(toRemove.size > 0, {
-		["Cleaned up % inactive MIDI synths".format(toRemove.size)].postln;
-	});
-};
-
-// Function to force cleanup if too many synths are active
-~forceMIDICleanup = {
-	if(~midiSynths.size > 20, {
-		var oldestNotes = ~midiSynths.keys.asArray.copyRange(0, ~midiSynths.size - 15);
-		oldestNotes.do({ |noteNum|
-			if(~midiSynths[noteNum].notNil, {
-				~midiSynths[noteNum].set(\gate, 0);
-				~midiSynths.removeAt(noteNum);
-			});
-		});
-		["Force cleaned up % MIDI synths".format(oldestNotes.size)].postln;
-	});
-};
-
-// Start periodic cleanup task
-~startMIDICleanupTask = {
-	if(~midiCleanupTask.notNil, { ~midiCleanupTask.stop; });
-	
-	~midiCleanupTask = Task({
-		loop {
-			3.wait; // Wait 3 seconds between cleanups
-			~cleanupMIDISynths.value;
-			~forceMIDICleanup.value;
-		}
-	}).play;
-	
-	"MIDI cleanup task started".postln;
-};
-
-// Stop cleanup task
-~stopMIDICleanupTask = {
-	if(~midiCleanupTask.notNil, {
-		~midiCleanupTask.stop;
-		~midiCleanupTask = nil;
-		"MIDI cleanup task stopped".postln;
-	});
-};
+~midiNoteKeys = IdentityDictionary.new;  // Track which pool keys are used for MIDI notes
 
 // Connect to MIDI
 MIDIClient.init;
 MIDIIn.connectAll;
 
-// Note On: create synth
+// Note On: get synth from pool instead of creating new one
 MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
     var freq = num.midicps;
+    var amp = (vel/127) * 0.4;  // Reduced max amplitude
+    var noteKey = "midi_" ++ num ++ "_" ++ chan;
 
     if (vel > 0) {
 		// Check if note is already playing and release it first
-		if(~midiSynths[num].notNil, {
-			~midiSynths[num].set(\gate, 0);
-			~midiSynths.removeAt(num);
+		if(~midiNoteKeys[num].notNil, {
+			~returnSynthToPool.value(~midiNoteKeys[num]);
+			~midiNoteKeys.removeAt(num);
 		});
 		
-		// Force cleanup if too many synths
-		~forceMIDICleanup.value;
+		// Get a synth from the pool instead of creating new one
+		var synth = ~startPoolSynth.value(noteKey, freq, amp);
 		
-		// Create new synth with proper parameters
-        var synth = Synth(\rgbSynth, [
-			\freq, freq,
-			\amp, (vel/127) * 0.5, // Reduce amplitude to prevent overload
-			\ampAttack, ~synthParams.ampAttack ? 0.01,
-			\ampRelease, ~synthParams.ampRelease ? 1,
-			\filterAttack, ~synthParams.filterAttack ? 0,
-			\filterRelease, ~synthParams.filterRelease ? 0,
-			\pitchAttack, ~synthParams.pitchAttack ? 0,
-			\pitchRelease, ~synthParams.pitchRelease ? 0,
-			\redAmt, ~synthParams.redAmt ? 0.5,
-			\greenAmt, ~synthParams.greenAmt ? 0.5,
-			\blueAmt, ~synthParams.blueAmt ? 0.5,
-			\out, ~sourceBus ? 0
-		]);
-		
-        ~midiSynths[num] = synth;
-		
-		// Schedule automatic cleanup for sustained notes
-		SystemClock.sched(10, { // Auto-cleanup after 10 seconds maximum
-			if(~midiSynths[num] == synth, {
-				synth.set(\gate, 0);
-				~midiSynths.removeAt(num);
-			});
-			nil; // Don't reschedule
+		if(synth.notNil, {
+			// Track this note
+			~midiNoteKeys[num] = noteKey;
+			// Uncomment for debugging: ["MIDI Note ON: % - Got synth from pool".format(num)].postln;
+		}, {
+			["MIDI Note ON: % - No free synths available!".format(num)].postln;
 		});
 
     } { 
 		// Treat as noteOff if it is a noteOn with velocity 0
-		if(~midiSynths[num].notNil, {
-			~midiSynths[num].set(\gate, 0);
-			~midiSynths.removeAt(num);
+		if(~midiNoteKeys[num].notNil, {
+			~returnSynthToPool.value(~midiNoteKeys[num]);
+			~midiNoteKeys.removeAt(num);
+			// Uncomment for debugging: ["MIDI Note OFF: % (vel 0)".format(num)].postln;
 		});
 	}
 });
 
-// Note Off: release synth
+// Note Off: return synth to pool instead of setting gate
 MIDIdef.noteOff(\noteOff, { |vel, num, chan, src|
-	if(~midiSynths[num].notNil, {
-		~midiSynths[num].set(\gate, 0);
-		~midiSynths.removeAt(num);
+	if(~midiNoteKeys[num].notNil, {
+		~returnSynthToPool.value(~midiNoteKeys[num]);
+		~midiNoteKeys.removeAt(num);
+		// Uncomment for debugging: ["MIDI Note OFF: %".format(num)].postln;
+	});
+});
+
+// All Notes Off (MIDI Panic) - return all MIDI synths to pool
+MIDIdef.cc(\allNotesOff, { |val, num, chan, src|
+	if(num == 123, {  // All Notes Off CC
+		~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
+			~returnSynthToPool.value(noteKey);
+		});
+		~midiNoteKeys.clear;
+		"MIDI: All notes off - All synths returned to pool".postln;
 	});
 });
 
 // Cleanup all MIDI synths function
-~cleanupAllMIDISynths = {
-	~midiSynths.keysValuesDo({ |noteNum, synth|
-		synth.set(\gate, 0);
+~cleanupAllMIDI = {
+	~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
+		~returnSynthToPool.value(noteKey);
 	});
-	~midiSynths.clear;
-	~stopMIDICleanupTask.value;
-	"All MIDI synths cleaned up".postln;
+	~midiNoteKeys.clear;
+	"All MIDI synths returned to pool".postln;
 };
 
-// Start the cleanup task
-~startMIDICleanupTask.value;
+// Get MIDI status
+~getMIDIStatus = {
+	"=== MIDI Status ===".postln;
+	"Active MIDI notes: %".format(~midiNoteKeys.size).postln;
+	if(~midiNoteKeys.size > 0, {
+		"Playing notes: %".format(~midiNoteKeys.keys.asArray.sort).postln;
+	});
+	"==================".postln;
+};
 
 // Register cleanup with CmdPeriod
 CmdPeriod.add({
-	~cleanupAllMIDISynths.value;
+	~cleanupAllMIDI.value;
 });
 
-"MIDI functions loaded with memory management.".postln;
-"Active MIDI synths will be automatically cleaned up.".postln;
-"To manually cleanup all MIDI synths: ~cleanupAllMIDISynths.value".postln;
-"Current active MIDI synths: % can be checked with ~midiSynths.size".postln;
+"MIDI functions loaded with synth pool integration.".postln;
+"Notes will use pre-allocated synths from the pool.".postln;
+"No more memory leaks or stuck notes!".postln;
+"Available functions:".postln;
+"  ~cleanupAllMIDI.value  - Return all MIDI synths to pool".postln;
+"  ~getMIDIStatus.value   - Show active MIDI notes".postln;
 )
