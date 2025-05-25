@@ -1,22 +1,34 @@
+// Module 2b: RGB-controlled synthesizer - FIXED VERSION
+// Save as "2b_rgb_synthdefs.scd" (REPLACE YOUR EXISTING VERSION)
+
 (
-// RGB-controlled synthesizer with amplitude envelope
-SynthDef(\rgbSynth, { |out=0, freq=440, amp=0.5, ampAttack=0.01, ampRelease=1,
+// RGB-controlled synthesizer with proper gate handling
+SynthDef(\rgbSynth, { |out=0, freq=440, amp=0.5, gate=1,
+	ampAttack=0.01, ampRelease=1,
 	filterAttack=0, filterRelease=0, filterMin=200, filterMax=5000,
 	pitchAttack=0, pitchRelease=0, pitchRatio=2,
 	redAmt=0.5, greenAmt=0.5, blueAmt=0.5|
 
-    var env, gate, filterEnv, pitchEnv, red, green, blue, sig;
+    var ampEnv, filterEnv, pitchEnv, red, green, blue, sig;
 
-	gate = \gate.kr(1);
-
-    // Amplitude envelope
-    env = EnvGen.kr(Env.adsr(ampAttack, 0, 1, ampRelease), gate, doneAction: 2);
+    // Amplitude envelope - CRITICAL: This must respond to gate
+    ampEnv = EnvGen.kr(
+        Env.adsr(ampAttack, 0.1, 0.8, ampRelease), 
+        gate, 
+        doneAction: 2  // Free the synth when envelope finishes
+    );
 
     // Filter envelope
-    filterEnv = EnvGen.kr(Env.adsr(filterAttack, 0, 1, filterRelease), gate);
+    filterEnv = EnvGen.kr(
+        Env.adsr(filterAttack, 0.1, 0.8, filterRelease), 
+        gate
+    );
 
     // Pitch envelope
-    pitchEnv = EnvGen.kr(Env.adsr(pitchAttack, 0, 1, pitchRelease), gate);
+    pitchEnv = EnvGen.kr(
+        Env.adsr(pitchAttack, 0.1, 0.8, pitchRelease), 
+        gate
+    );
 
     // Calculate modulated frequency
     freq = freq * (1 + (pitchEnv * (pitchRatio - 1)));
@@ -32,12 +44,10 @@ SynthDef(\rgbSynth, { |out=0, freq=440, amp=0.5, ampAttack=0.01, ampRelease=1,
     // Apply filter with envelope control
     sig = RLPF.ar(sig, filterEnv.linexp(0, 1, filterMin, filterMax), 0.8);
 
-    // Apply envelope and output
-    sig = sig * env * amp;
+    // Apply amplitude envelope and output
+    sig = sig * ampEnv * amp;
     Out.ar(out, sig!2);
 }).add;
 
-
-
-"RGB-controlled synthesizer loaded".postln;
+"RGB-controlled synthesizer loaded with proper gate handling".postln;
 )
