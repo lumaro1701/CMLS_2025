@@ -18,5 +18,5 @@ class CMLSEqualizer : public juce::dsp::ProcessorBase
     private:
         double sampleRate = 44100.0; // default, will be updated
         juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>,
-            juce::dsp::IIR::Coefficients<float>> lowBand, highBand;
+        juce::dsp::IIR::Coefficients<float>> lowBand, highBand;
 };
