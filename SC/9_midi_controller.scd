@@ -1,8 +1,8 @@
-// Module 9: MIDI Controller - FIXED VERSION
+// Module 9: MIDI Controller - ROBUST VERSION
 // Save as "9_midi_controller.scd" (REPLACE YOUR EXISTING VERSION)
 
 (
-// MIDI note handling using synth pool
+// MIDI note handling using synth pool - ROBUST VERSION
 var midiIn, synths;
 
 ~midiNoteKeys = IdentityDictionary.new;  // Track which pool keys are used for MIDI notes
@@ -20,33 +20,50 @@ MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
     if (vel > 0) {
 		// Check if note is already playing and release it first
 		if(~midiNoteKeys[num].notNil, {
-			if(~returnSynthToPool.notNil, {
-				~returnSynthToPool.value(~midiNoteKeys[num]);
-			});
+			// Safely return synth to pool
+			try {
+				if(~returnSynthToPool.notNil, {
+					~returnSynthToPool.value(~midiNoteKeys[num]);
+				});
+			} { |error|
+				// Silent error handling
+			};
 			~midiNoteKeys.removeAt(num);
 		});
 		
-		// Get a synth from the pool instead of creating new one
-		if(~startPoolSynth.notNil, {
-			var synth = ~startPoolSynth.value(noteKey, freq, amp);
-			
-			if(synth.notNil, {
-				// Track this note
-				~midiNoteKeys[num] = noteKey;
-				// Uncomment for debugging: ["MIDI Note ON: % - Got synth from pool".format(num)].postln;
-			}, {
-				["MIDI Note ON: % - No free synths available!".format(num)].postln;
-			});
+		// Check if synth pool functions exist and pool is initialized
+		if(~startPoolSynth.notNil and: { ~poolInitialized == true }, {
+			try {
+				var synth = ~startPoolSynth.value(noteKey, freq, amp);
+				
+				if(synth.notNil, {
+					// Track this note
+					~midiNoteKeys[num] = noteKey;
+					// Uncomment for debugging: ["MIDI Note ON: % - Got synth from pool".format(num)].postln;
+				}, {
+					["MIDI Note ON: % - No free synths available!".format(num)].postln;
+				});
+			} { |error|
+				"MIDI Error getting synth from pool: %".format(error).postln;
+			};
 		}, {
-			"ERROR: Synth pool not initialized! Run ~initializeSynthPool.value first".postln;
+			if(~poolInitialized != true, {
+				"MIDI Error: Synth pool not initialized! Run ~initializeSynthPool.value first".postln;
+			}, {
+				"MIDI Error: Synth pool functions not available!".postln;
+			});
 		});
 
     } { 
 		// Treat as noteOff if it is a noteOn with velocity 0
 		if(~midiNoteKeys[num].notNil, {
-			if(~returnSynthToPool.notNil, {
-				~returnSynthToPool.value(~midiNoteKeys[num]);
-			});
+			try {
+				if(~returnSynthToPool.notNil, {
+					~returnSynthToPool.value(~midiNoteKeys[num]);
+				});
+			} { |error|
+				// Silent error handling
+			};
 			~midiNoteKeys.removeAt(num);
 			// Uncomment for debugging: ["MIDI Note OFF: % (vel 0)".format(num)].postln;
 		});
@@ -56,9 +73,13 @@ MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
 // Note Off: return synth to pool instead of setting gate
 MIDIdef.noteOff(\noteOff, { |vel, num, chan, src|
 	if(~midiNoteKeys[num].notNil, {
-		if(~returnSynthToPool.notNil, {
-			~returnSynthToPool.value(~midiNoteKeys[num]);
-		});
+		try {
+			if(~returnSynthToPool.notNil, {
+				~returnSynthToPool.value(~midiNoteKeys[num]);
+			});
+		} { |error|
+			// Silent error handling
+		};
 		~midiNoteKeys.removeAt(num);
 		// Uncomment for debugging: ["MIDI Note OFF: %".format(num)].postln;
 	});
@@ -67,11 +88,15 @@ MIDIdef.noteOff(\noteOff, { |vel, num, chan, src|
 // All Notes Off (MIDI Panic) - return all MIDI synths to pool
 MIDIdef.cc(\allNotesOff, { |val, num, chan, src|
 	if(num == 123, {  // All Notes Off CC
-		if(~returnSynthToPool.notNil, {
-			~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
-				~returnSynthToPool.value(noteKey);
+		try {
+			if(~returnSynthToPool.notNil, {
+				~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
+					~returnSynthToPool.value(noteKey);
+				});
 			});
-		});
+		} { |error|
+			"Error during All Notes Off: %".format(error).postln;
+		};
 		~midiNoteKeys.clear;
 		"MIDI: All notes off - All synths returned to pool".postln;
 	});
@@ -79,11 +104,15 @@ MIDIdef.cc(\allNotesOff, { |val, num, chan, src|
 
 // Cleanup all MIDI synths function
 ~cleanupAllMIDI = {
-	if(~returnSynthToPool.notNil, {
-		~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
-			~returnSynthToPool.value(noteKey);
+	try {
+		if(~returnSynthToPool.notNil, {
+			~midiNoteKeys.keysValuesDo({ |noteNum, noteKey|
+				~returnSynthToPool.value(noteKey);
+			});
 		});
-	});
+	} { |error|
+		"Error during MIDI cleanup: %".format(error).postln;
+	};
 	~midiNoteKeys.clear;
 	"All MIDI synths returned to pool".postln;
 };
@@ -91,9 +120,19 @@ MIDIdef.cc(\allNotesOff, { |val, num, chan, src|
 // Get MIDI status
 ~getMIDIStatus = {
 	"=== MIDI Status ===".postln;
-	"Active MIDI notes: %".format(~midiNoteKeys.size).postln;
-	if(~midiNoteKeys.size > 0, {
-		"Playing notes: %".format(~midiNoteKeys.keys.asArray.sort).postln;
+	if(~midiNoteKeys.notNil, {
+		"Active MIDI notes: %".format(~midiNoteKeys.size).postln;
+		if(~midiNoteKeys.size > 0, {
+			"Playing notes: %".format(~midiNoteKeys.keys.asArray.sort).postln;
+		});
+	}, {
+		"MIDI note tracking not initialized".postln;
+	});
+	
+	if(~poolInitialized.notNil, {
+		"Synth pool initialized: %".format(~poolInitialized).postln;
+	}, {
+		"Synth pool status: Unknown".postln;
 	});
 	"==================".postln;
 };
@@ -103,7 +142,7 @@ CmdPeriod.add({
 	~cleanupAllMIDI.value;
 });
 
-"MIDI functions loaded with synth pool integration.".postln;
+"MIDI functions loaded with ROBUST synth pool integration.".postln;
 "Notes will use pre-allocated synths from the pool.".postln;
 "No more memory leaks or stuck notes!".postln;
 "Available functions:".postln;
