@@ -23,6 +23,7 @@ MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
 			~synths[index].set(\freq, freq);
 			~synths[index].set(\amp, vel/127);
             ~activeNotes[index] = num; // Map note to synth index
+			~filterEnv.set(\gate, 1);  // Triggers the filter envelope
         } {
             "No available synth slots!".postln;
         }
@@ -32,6 +33,7 @@ MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
 		if (index.notNil) {
 			~activeNotes[index] = nil;
 			~synths[index].set(\gate, 0);
+			~filterEnv.set(\gate, 0); // Releases the filter envelope
 		}
 	}
 });
@@ -46,6 +48,7 @@ MIDIdef.noteOff(\noteOff, { |vel, num, chan, src|
 	if (index.notNil) {
 		~activeNotes[index] = nil;
 		~synths[index].set(\gate, 0);
+		~filterEnv.set(\gate, 0); // Releases the filter envelope
 	}
 });
 

@@ -58,19 +58,23 @@ OSCdef.freeAll;
         // Pencil - Effect preset 1
 		"/pencil", {
             // Apply Preset 1 effects
-            ~filterSynth.set(
+            ~filter.set(
                 \cutoff, x.linexp(-0.5, 0.5, 20, 18000),
-                \res, y.linlin(-0.5, 0.5, 0, 1)
+                \resonance, y.linlin(-0.5, 0.5, 0, 1),
+				\lfoDepth, pressure.linlin(1, 8, 0, 3)
             );
 
-            ~lfoSynth.set(
+            ~lfo.set(
                 \freq, x.linlin(-0.5, 0.5, 0, 15),
-                \intensity, pressure.linlin(1, 8, 0, 1)
+				\waveform, 2
             );
 
+
+			/*
             ~reverbSynth.set(
                 \roomsize, y.linlin(-0.5, 0.5, 0.1, 0.9)
             );
+			*/
 
             ["Pencil preset:", "Cutoff", x.linexp(-0.5, 0.5, 20, 18000), "LFO", x.linlin(-0.5, 0.5, 0, 15)].postln;
         },

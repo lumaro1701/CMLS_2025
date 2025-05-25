@@ -3,8 +3,18 @@
 var nbVoices = 16;
 
 
+// LFO Synth
+~lfo = Synth(\lfo, [\out, ~lfoBus.index]);
+
+
 // Synth array for voice allocation
-~synths = Array.fill(nbVoices, { Synth(\rgbSynth) });
+~synths = Array.fill(nbVoices, {
+    Synth(\rgbSynth, [\out, ~bus, \lfoBus, ~lfoBus.index], target: ~synthGroup, addAction: \addToTail)
+});
+
+
+// Filter envelope
+~filterEnv = Synth(\filterEnv, [\out, ~filterEnvBus.index]);
 
 
 // Array to keep in memory active synths (i.e. active notes)
@@ -18,5 +28,21 @@ var nbVoices = 16;
     };
 };
 
+
+~filter = Synth(\lpf, [
+	\in, ~bus,
+	\out, 0,
+	\lfoBus, ~lfoBus.index,
+	\envBus, ~filterEnvBus.index
+], target: ~filterGroup, addAction: \addToTail);
+
+
 "Voice allocation arrays loaded".postln
 )
+
+
+//~setSynthsParam.(\lfoDepth, 0.01);
+
+//~filter.set(\cutoff, 10000, \resonance, 0, \lfoDepth, 2, \envDepth, 0);
+
+//~filterEnv.set(\attack, 0, \decay, 0, \sustain, 0);
