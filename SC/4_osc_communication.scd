@@ -5,6 +5,9 @@
 // Clear any existing OSC definitions
 OSCdef.freeAll;
 
+// Create network connextion for Processing forwarding
+~targetIP = NetAddr.new("127.0.0.1", 57122);
+
 // Variables to track current pen type and color
 ~currentPenType = "\pen";
 ~currentColor = (r: 0.0, g: 0.0, b: 1.0); // Default blue
@@ -162,6 +165,9 @@ OSCdef.freeAll;
 OSCdef(\xOSC, { |msg, time, addr, port|
     var x = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
     // Update current pad value and change effects
     ~currentPadValues.x = x;
 	~changeEffectParams.value;
@@ -172,6 +178,9 @@ OSCdef(\xOSC, { |msg, time, addr, port|
 OSCdef(\yOSC, { |msg, time, addr, port|
     var y = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
     // Update current pad value and change effects
     ~currentPadValues.y = y;
 	~changeEffectParams.value;
@@ -181,6 +190,9 @@ OSCdef(\yOSC, { |msg, time, addr, port|
 // OSC responder for pressure coordinate
 OSCdef(\pressureOSC, { |msg, time, addr, port|
     var pressure = msg[1].asFloat;
+
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
 
     // Update current pad value and change effects
     ~currentPadValues.pressure = pressure;
@@ -196,6 +208,9 @@ OSCdef(\pressureOSC, { |msg, time, addr, port|
 OSCdef(\penOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
 		["Current pen type:", ~currentPenType].postln;
@@ -206,6 +221,9 @@ OSCdef(\penOSC, { |msg, time, addr, port|
 // OSC responder for monoline
 OSCdef(\monolineOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
+
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
 
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
@@ -218,6 +236,9 @@ OSCdef(\monolineOSC, { |msg, time, addr, port|
 OSCdef(\markerOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
 		["Current pen type:", ~currentPenType].postln;
@@ -228,6 +249,9 @@ OSCdef(\markerOSC, { |msg, time, addr, port|
 // OSC responder for pencil
 OSCdef(\pencilOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
+
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
 
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
@@ -240,6 +264,9 @@ OSCdef(\pencilOSC, { |msg, time, addr, port|
 OSCdef(\crayonOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
 		["Current pen type:", ~currentPenType].postln;
@@ -251,6 +278,9 @@ OSCdef(\crayonOSC, { |msg, time, addr, port|
 OSCdef(\fountainPenOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
 		["Current pen type:", ~currentPenType].postln;
@@ -261,6 +291,9 @@ OSCdef(\fountainPenOSC, { |msg, time, addr, port|
 // OSC responder for waterColor
 OSCdef(\waterColorOSC, { |msg, time, addr, port|
     var penType = msg[1].asFloat;
+
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
 
 	if (penType == 1.0) {
 		~currentPenType = msg[0].asString;
@@ -277,6 +310,9 @@ OSCdef(\opacityOSC, { |msg, time, addr, port|
     var a = msg[1].asFloat;
 	~currentPadValues.a = a;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
 }, '/a');
 
 
@@ -284,6 +320,9 @@ OSCdef(\opacityOSC, { |msg, time, addr, port|
 // OSC responder for red changes
 OSCdef(\redOSC, { |msg, time, addr, port|
     var component = msg[1].asFloat;
+
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
 
     // Update current color
     ~currentColor.r = component;
@@ -296,6 +335,9 @@ OSCdef(\redOSC, { |msg, time, addr, port|
 OSCdef(\greenOSC, { |msg, time, addr, port|
     var component = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
     // Update current color
     ~currentColor.g = component;
 	~setSynthsParam.(\greenAmt, component);
@@ -307,12 +349,16 @@ OSCdef(\greenOSC, { |msg, time, addr, port|
 OSCdef(\blueOSC, { |msg, time, addr, port|
     var component = msg[1].asFloat;
 
+	// Forward for Processing
+	~targetIP.sendMsg(msg[0].asString, msg[1].asFloat);
+
     // Update current color
     ~currentColor.b = component;
 	~setSynthsParam.(\blueAmt, component);
 
     //["Color changed:", ~currentColor].postln;
 }, '/b');
+
 
 
 
