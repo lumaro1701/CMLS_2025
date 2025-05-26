@@ -125,28 +125,32 @@ OSCdef.freeAll;
         // Water color - Effect preset 4 (placeholder)
 		"/waterColor", {
             // Apply Preset 4 effects (TBD in documentation)
-			if(a >= 0 && a < 0.20){
+
+			if (a >= 0 && a < 0.20) {
 					~ctl.set(0, x.linlin(-0.5, 0.5, -60, 20));
 					~ctl.set(1, y.linlin(-0.5, 0.5, -60, 20));
 					["Set:", y.linlin(-0.5, 0.5, -60, 20)].postln;
 			};
-			if( a >= 0.20 && a < 0.40) {
+
+			if (a >= 0.20 && a < 0.40) {
 					~ctl.set(2, x.linlin(-0.5, 0.5, 1, 15));
 					~ctl.set(3, y.linlin(-0.5, 0.5, 0, 1));
 			};
-			if(a >= 0.40 && a < 0.60) {
+
+			if (a >= 0.40 && a < 0.60) {
 					~ctl.set(4, x.linlin(-0.5, 0.5, 0, 1));
 					~ctl.set(5, y.linlin(-0.5, 0.5, 0, 1));
 			};
-			if(a >= 0.60 && a < 0.80) {
+
+			if (a >= 0.60 && a < 0.80) {
 					~ctl.set(6, x.linlin(-0.5, 0.5, 0, 1));
 					~ctl.set(7, y.linlin(-0.5, 0.5, 0, 1));
 			};
-			if(a >= 0.80 && a < 1){
+
+			if (a >= 0.80) {
 					~ctl.set(8, x.linlin(-0.5, 0.5, 0, 1));
 					~ctl.set(9, y.linlin(-0.5, 0.5, 0, 1));
 			};
-			["waterColor preset:", a].postln;
 
         }
     );
