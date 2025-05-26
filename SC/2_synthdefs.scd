@@ -2,6 +2,7 @@
 
 // Define the bus to send the audio to the filter
 ~bus = Bus.audio(s, 2);
+~fxBus = Bus.audio(s, 2);
 ~synthGroup = Group.head(s);             // synths go here
 ~filterGroup = Group.after(~synthGroup); // filter comes after
 
@@ -32,8 +33,8 @@ SynthDef(\lfo, { |out=0, freq=2, min=(-0.5), max=0.5, waveform=0|
 
 // RGB-controlled synthesizer with amplitude envelope
 SynthDef(\rgbSynth, { |out=0, freq=440, amp=1, ampAttack=0.01, ampRelease=1,
-	pitchAttack=0, pitchRelease=0, pitchRatio=2,
-	redAmt=0.5, greenAmt=0.5, blueAmt=0.5,
+	pitchAttack=0, pitchDecay=0, pitchRatio=1,
+	redAmt=1, greenAmt=1, blueAmt=1,
 	lfoBus=(-1), lfoDepth=0|
 
     var env, gate, pitchEnv, red, green, blue, sig, modFreq, lfo;
@@ -44,7 +45,7 @@ SynthDef(\rgbSynth, { |out=0, freq=440, amp=1, ampAttack=0.01, ampRelease=1,
     env = EnvGen.kr(Env.adsr(ampAttack, 0, 1, ampRelease), gate);
 
     // Pitch envelope
-    pitchEnv = EnvGen.kr(Env.adsr(pitchAttack, 0, 1, pitchRelease), gate);
+    pitchEnv = EnvGen.kr(Env.adsr(pitchAttack, pitchDecay, 0, pitchDecay), gate);
 
 	 // If lfoBus < 0, read from bus 0 (assumed silent)
 	lfo = In.kr(lfoBus.max(0));
@@ -68,9 +69,9 @@ SynthDef(\rgbSynth, { |out=0, freq=440, amp=1, ampAttack=0.01, ampRelease=1,
 
 
 SynthDef(\filterEnv, {
-    |out=0, gate=1, attack=0.01, decay=0, sustain=1, release=0.5|
+    |out=0, gate=1, attack=0.001, decay=0|
 
-    var env = EnvGen.kr(Env.adsr(attack, decay, sustain, release), gate);
+    var env = EnvGen.kr(Env.adsr(attack, decay, 0, decay), gate);
     Out.kr(out, env);
 }).add;
 
@@ -95,6 +96,17 @@ SynthDef(\lpf, { |in=0, out=0, cutoff=18000, resonance=1,
 
     Out.ar(out, sig);
 }).add;
+
+
+
+// Create a SynthDef with the VSTPlugin UGen
+SynthDef(\juceVST, { |in, out|
+
+	var sound = In.ar(in, 2);
+	ReplaceOut.ar(out, VSTPlugin.ar(sound, 2))
+
+}).add;
+
 
 
 "RGB-controlled synthesizer loaded".postln;

@@ -2,6 +2,9 @@
 //PUT HERE THE NUMBER OF POLYPHONY VOICES
 var nbVoices = 16;
 
+//PUT HERE THE PATH TO THE JUCE VST3 PLUGIN
+var vst3Path = "Users/thomas/Desktop/MOscilloscope.vst3";
+
 
 // LFO Synth
 ~lfo = Synth(\lfo, [\out, ~lfoBus.index]);
@@ -31,17 +34,27 @@ var nbVoices = 16;
 
 ~filter = Synth(\lpf, [
 	\in, ~bus,
-	\out, 0,
+	\out, ~fxBus,
 	\lfoBus, ~lfoBus.index,
 	\envBus, ~filterEnvBus.index
 ], target: ~filterGroup, addAction: \addToTail);
+
+
+~vst = Synth(\juceVST, [\in, ~fxBus, \out, 0], addAction: \addToTail);
+
+
+~ctl = VSTPluginController(~vst);
+
+// Open the JUCE plugin as a VST3
+~ctl.open(vst3Path, info: true, verbose: true, editor: true);
+//~ctl.editor;
 
 
 "Voice allocation arrays loaded".postln
 )
 
 
-//~setSynthsParam.(\lfoDepth, 0.01);
+//~setSynthsParam.(\lfoDepth, 0.05);
 
 //~filter.set(\cutoff, 10000, \resonance, 0, \lfoDepth, 2, \envDepth, 0);
 
