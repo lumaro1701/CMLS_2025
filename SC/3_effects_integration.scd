@@ -3,7 +3,7 @@
 var nbVoices = 16;
 
 //PUT HERE THE PATH TO THE JUCE VST3 PLUGIN
-var vst3Path = "Users/thomas/Desktop/MOscilloscope.vst3";
+var vst3Path = "C:\\Users\\Luigi\\Desktop\\CMLSPrjFull\\Chill-Music-Low-Stress\\JUCE\\CMLSProject.vst3";
 
 
 // LFO Synth

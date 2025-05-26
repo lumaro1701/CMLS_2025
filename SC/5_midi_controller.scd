@@ -7,7 +7,8 @@ MIDIClient.init;
 MIDIIn.connectAll;
 
 
-// Note On: add num to activeNotes and set synth gate to 1
+// Note On: add num to activeNotes and set synth gate to 1[
+
 MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
     var freq = num.midicps;
 	var index;
@@ -21,7 +22,7 @@ MIDIdef.noteOn(\noteOn, { |vel, num, chan, src|
         if (index.notNil) {
 			~synths[index].set(\gate, 1);
 			~synths[index].set(\freq, freq);
-			~synths[index].set(\amp, vel/127);
+			~synths[index].set(\amp, vel/255);
             ~activeNotes[index] = num; // Map note to synth index
 			~filterEnv.set(\gate, 1);  // Triggers the filter envelope
         } {
