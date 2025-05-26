@@ -19,3 +19,6 @@ s.waitForBoot({
     }.play;
 });
 )
+
+
+//Server.killAll
